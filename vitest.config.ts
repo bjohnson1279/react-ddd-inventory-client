@@ -17,8 +17,8 @@ export default defineConfig({
       exclude: ['src/**/*.d.ts', 'src/**/*.{test,spec}.{ts,tsx}', 'src/**/__tests__/**'],
       reporter: ['text', 'json-summary', 'lcov', 'cobertura'],
       thresholds: {
-        statements: 73, branches: 62, functions: 69, lines: 73,
-        'src/App.tsx': { statements: 31, branches: 26, functions: 17, lines: 32 },
+        statements: 85, branches: 74, functions: 84, lines: 85,
+        'src/App.tsx': { statements: 65, branches: 62, functions: 63, lines: 66 },
       },
     },
   },
