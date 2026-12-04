@@ -58,6 +58,7 @@ import { PythonWorkforcePanel } from "./components/PythonWorkforcePanel";
 import { InventoryAgingPanel } from "./components/InventoryAgingPanel";
 import { IntercompanyPanel } from "./panels/IntercompanyPanel";
 import { ApiUsageDashboardPanel } from "./panels/ApiUsageDashboardPanel";
+import { CanonicalWorkspacePanel } from "./components/CanonicalWorkspacePanel";
 import CVGatewayDashboard from "./components/CVGatewayDashboard";
 
 const Spinner = () => (
@@ -557,6 +558,7 @@ function App() {
         "digital-twin",
         "esg",
         "approvals",
+        "canonical",
       );
     } else {
       if (hasPermission("inventory", "read") || role === "warehouse_operator")
@@ -2429,6 +2431,12 @@ function App() {
               onClick={() => setActiveTab("api-usage" as any)}
             >
               📈 API Usage Metering
+            </div>
+            <div
+              className={`nav-link ${(activeTab as string) === "canonical" ? "active" : ""}`}
+              onClick={() => setActiveTab("canonical")}
+            >
+              🗄️ Canonical PG16
             </div>
           </div>
         </div>
@@ -6823,6 +6831,9 @@ function App() {
         )}
         {(activeTab as string) === "api-usage" && (
           <ApiUsageDashboardPanel tenantId={tenantId} />
+        )}
+        {activeTab === "canonical" && (
+          <CanonicalWorkspacePanel tenantId={tenantId} locationId={locationId} />
         )}
       </div>
     </div>

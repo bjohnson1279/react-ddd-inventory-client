@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { CanonicalApiClient, StorageMode } from "./canonical";
 
 // --- Core Interface Definitions ---
 export interface Item {
@@ -410,7 +411,8 @@ export type Tab =
   | "logistics-erp"
   | "approvals"
   | "intercompany"
-  | "api-usage";
+  | "api-usage"
+  | "canonical";
 
 // --- Abstract Client Interface ---
 export interface InventoryClient {
@@ -758,6 +760,9 @@ export interface ClientContextType {
   client: InventoryClient;
   backendType: BackendType;
   setBackendType: (type: BackendType) => void;
+  storageMode?: StorageMode;
+  setStorageMode?: (mode: StorageMode) => void;
+  canonicalClient?: CanonicalApiClient;
 }
 
 export const InventoryClientContext = createContext<ClientContextType | null>(
