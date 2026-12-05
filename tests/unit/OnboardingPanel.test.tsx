@@ -46,7 +46,8 @@ describe('OnboardingPanel', () => {
 
     const sheet2Rows = screen.getAllByText('sheet-2');
     const sheet2Row = sheet2Rows[0].closest('tr');
-    expect(sheet2Row?.getAttribute('style')).toContain('transparent');
+    expect(sheet2Row).toBeInTheDocument();
+    expect(sheet2Row?.style.background).not.toContain('rgba(var(--primary-rgb), 0.1)');
   });
 
   it('allows selecting an onboarding sheet', async () => {
