@@ -19,7 +19,7 @@ export const CanonicalWorkspacePanel: React.FC<CanonicalWorkspacePanelProps> = (
 }) => {
   const {
     backendType,
-    storageMode = "legacy",
+    storageMode = "canonical",
     setStorageMode,
     canonicalClient,
   } = useInventory();

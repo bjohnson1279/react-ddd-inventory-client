@@ -16,7 +16,7 @@ function ClientProvider({ children }: { children: React.ReactNode }) {
   const [storageMode, setStorageModeState] = useState<StorageMode>(() => {
     const stored = localStorage.getItem('storage_mode');
     if (stored === 'canonical' || stored === 'legacy') return stored;
-    return import.meta.env.VITE_STORAGE_MODE === 'canonical' ? 'canonical' : 'legacy';
+    return import.meta.env.VITE_STORAGE_MODE === 'legacy' ? 'legacy' : 'canonical';
   });
 
   const setBackendType = (type: BackendType) => {
