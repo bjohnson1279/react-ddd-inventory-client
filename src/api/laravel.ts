@@ -30,6 +30,7 @@ import {
   ValuationItem,
   RfidScanUpdate,
 } from "./client";
+import { IDEMPOTENCY_KEY_HEADER, newMutationId } from "./idempotency";
 
 const LARAVEL_BASE_URL = "http://localhost:8000";
 
@@ -50,11 +51,12 @@ export class LaravelRESTAdapter implements InventoryClient {
     path: string,
     body?: any,
     customToken?: string,
+    extraHeaders?: Record<string, string>,
   ): Promise<any> {
     try {
       const options: RequestInit = {
         method,
-        headers: this.getHeaders(customToken),
+        headers: { ...this.getHeaders(customToken), ...extraHeaders },
       };
       if (body) {
         options.body = JSON.stringify(body);
@@ -69,7 +71,11 @@ export class LaravelRESTAdapter implements InventoryClient {
         } catch {
           parsedError = { error: errorText };
         }
-        throw new Error(parsedError.error || `HTTP ${response.status} Error`);
+        const httpError: any = new Error(
+          parsedError.error || `HTTP ${response.status} Error`,
+        );
+        httpError.status = response.status;
+        throw httpError;
       }
       return await response.json();
     } catch (err: any) {
@@ -453,16 +459,24 @@ export class LaravelRESTAdapter implements InventoryClient {
     tenantId: string,
     locationId: string,
     actorId: string,
+    mutationId: string = newMutationId(),
   ): Promise<any> {
-    return this.request("POST", "/api/barcodes/scan", {
-      barcodeValue: value,
-      context,
-      scannedAmount: amount,
-      actualQuantity,
-      tenantId,
-      locationId,
-      actorId,
-    });
+    return this.request(
+      "POST",
+      "/api/barcodes/scan",
+      {
+        barcodeValue: value,
+        context,
+        scannedAmount: amount,
+        actualQuantity,
+        tenantId,
+        locationId,
+        actorId,
+        mutationId,
+      },
+      undefined,
+      { [IDEMPOTENCY_KEY_HEADER]: mutationId },
+    );
   }
 
   async traceSerialHistory(serialNumber: string): Promise<SerializedItem> {

@@ -29,6 +29,7 @@ import {
   QuarantinedItem,
   ValuationItem,
 } from "./client";
+import { IDEMPOTENCY_KEY_HEADER, newMutationId } from "./idempotency";
 
 const PYTHON_BASE_URL =
   import.meta.env.VITE_PYTHON_API_URL || "http://localhost:8001";
@@ -52,11 +53,12 @@ export class PythonRESTAdapter implements InventoryClient {
     path: string,
     body?: any,
     customToken?: string,
+    extraHeaders?: Record<string, string>,
   ): Promise<any> {
     try {
       const options: RequestInit = {
         method,
-        headers: this.getHeaders(customToken),
+        headers: { ...this.getHeaders(customToken), ...extraHeaders },
       };
       if (body) {
         options.body = JSON.stringify(body);
@@ -358,16 +360,24 @@ export class PythonRESTAdapter implements InventoryClient {
     tenantId: string,
     locationId: string,
     actorId: string,
+    mutationId: string = newMutationId(),
   ): Promise<any> {
-    return this.request("POST", "/barcodes/scan", {
-      barcodeValue: value,
-      context,
-      scannedAmount: amount,
-      actualQuantity,
-      tenantId,
-      locationId,
-      actorId,
-    });
+    return this.request(
+      "POST",
+      "/barcodes/scan",
+      {
+        barcodeValue: value,
+        context,
+        scannedAmount: amount,
+        actualQuantity,
+        tenantId,
+        locationId,
+        actorId,
+        mutationId,
+      },
+      undefined,
+      { [IDEMPOTENCY_KEY_HEADER]: mutationId },
+    );
   }
 
   async traceSerialHistory(serialNumber: string): Promise<SerializedItem> {

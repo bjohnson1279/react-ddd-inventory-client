@@ -31,6 +31,7 @@ import {
   ValuationItem,
   RfidScanUpdate,
 } from "./client";
+import { newMutationId } from "./idempotency";
 
 const GRAPHQL_HTTP_URL =
   import.meta.env.VITE_GRAPHQL_HTTP_URL || "http://localhost:4000/graphql";
@@ -65,7 +66,10 @@ export class GraphQLAdapter implements InventoryClient {
       });
       const result = await response.json();
       if (result.errors) {
-        throw new Error(result.errors[0].message);
+        const gqlError: any = new Error(result.errors[0].message);
+        const status = result.errors[0].extensions?.http?.status;
+        if (typeof status === "number") gqlError.status = status;
+        throw gqlError;
       }
       return result.data;
     } catch (err: any) {
@@ -305,11 +309,12 @@ export class GraphQLAdapter implements InventoryClient {
     tenantId: string,
     locationId: string,
     actorId: string,
+    mutationId: string = newMutationId(),
   ): Promise<any> {
     return this.fetchGraphql(
       `mutation Scan($input: BarcodeScanInput!) {
       scanBarcode(input: $input) {
-        status matchedSku quantityChange details occurredAt referenceId
+        status replayed matchedSku quantityChange details occurredAt referenceId
       }
     }`,
       {
@@ -321,6 +326,7 @@ export class GraphQLAdapter implements InventoryClient {
           tenantId,
           locationId,
           actorId,
+          mutationId,
         },
       },
     );
