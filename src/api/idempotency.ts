@@ -14,3 +14,14 @@ export function isPermanentRejection(err: unknown): boolean {
   const status = (err as { status?: unknown } | null)?.status;
   return typeof status === "number" && PERMANENT_REJECTION_STATUSES.has(status);
 }
+
+/**
+ * True when the request never got an HTTP answer: fetch rejected (TypeError) or was aborted or timed out.
+ * The server may or may not have applied the mutation, so the only safe retry is one under the same key.
+ */
+export function isNetworkError(err: unknown): boolean {
+  if (typeof (err as { status?: unknown } | null)?.status === "number") return false;
+  if (err instanceof TypeError) return true;
+  const name = (err as { name?: unknown } | null)?.name;
+  return name === "AbortError" || name === "TimeoutError" || name === "NetworkError";
+}
