@@ -451,6 +451,8 @@ export interface InventoryClient {
     tenantId: string,
     locationId: string,
     actorId: string,
+    /** Idempotency key; a retry must reuse it. Adapters generate one when omitted. */
+    mutationId?: string,
   ): Promise<any>;
   traceSerialHistory(serialNumber: string): Promise<SerializedItem>;
   connectShopify(
