@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/App';
 import { useInventory } from '../../src/api/client';
-import { getQueuedScans, syncOfflineQueue } from '../../src/api/offlineQueue';
+import { addScanToQueue, getQueuedScans, syncOfflineQueue } from '../../src/api/offlineQueue';
 
 vi.mock('../../src/api/client', async (original) => ({
   ...await original<typeof import('../../src/api/client')>(),
@@ -162,5 +162,32 @@ describe('application authentication and navigation', () => {
     await act(async () => { window.dispatchEvent(new Event('online')); });
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('0 synced, 1 failed'));
     expect(syncOfflineQueue).toHaveBeenCalledWith(api);
+  });
+
+  it('buffers an online scan under the key it was sent with when the network fails', async () => {
+    session(); mount(); await ready();
+    api.scanBarcode = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    vi.mocked(addScanToQueue).mockResolvedValue(1);
+    fireEvent.click(screen.getByText(/Barcode Workflows/));
+    fireEvent.change(await screen.findByPlaceholderText('Scan or type barcode value...'), { target: { value: 'SKU-9' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Trigger Scanning Event' }));
+
+    await waitFor(() => expect(addScanToQueue).toHaveBeenCalledTimes(1));
+    const sentKey = api.scanBarcode.mock.calls[0][7];
+    expect(sentKey).toEqual(expect.any(String));
+    expect(addScanToQueue).toHaveBeenCalledWith(expect.objectContaining({ value: 'SKU-9', mutationId: sentKey }));
+    expect(await screen.findByText(/scan was buffered in the local queue/)).toBeInTheDocument();
+    expect(screen.getByText('Buffered (network error)')).toBeInTheDocument();
+  });
+
+  it('shows an HTTP rejection of an online scan without buffering it', async () => {
+    session(); mount(); await ready();
+    api.scanBarcode = vi.fn().mockRejectedValue(Object.assign(new Error('Insufficient stock'), { status: 409 }));
+    fireEvent.click(screen.getByText(/Barcode Workflows/));
+    fireEvent.change(await screen.findByPlaceholderText('Scan or type barcode value...'), { target: { value: 'SKU-9' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Trigger Scanning Event' }));
+
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Insufficient stock'));
+    expect(addScanToQueue).not.toHaveBeenCalled();
   });
 });
