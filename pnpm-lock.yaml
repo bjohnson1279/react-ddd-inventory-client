@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       graphql-ws:
-        specifier: ^6.4.3
-        version: 6.4.3(graphql@17.0.2)
+        specifier: ^6.5.0
+        version: 6.5.0(graphql@17.0.2)
       lucide-react:
         specifier: ^1.89.0
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
@@ -40,7 +40,7 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
-        specifier: ^6.3.0
+        specifier: ^6.3.1
         version: 6.3.1(vite@8.4.1)
       '@vitest/coverage-v8':
         specifier: ^4.1.12
@@ -548,8 +548,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  graphql-ws@6.4.3:
-    resolution: {integrity: sha512-wdnv6+iQF0U3rPeaoCALqyFHLE7zansTAqBnsrbwyzgj/Iu0kaglAsA8k3nGDHu9AmeGOQI3uH6C+ojz3DO9AA==}
+  graphql-ws@6.5.0:
+    resolution: {integrity: sha512-VfRzD/1Nq2cw36V/N/ZTDh8htDCiz68fNTqCCEFeC98yox2BoCUePL4LjtXHSh/MwHeKyg9enm5N7V4zfZ4FQg==}
     engines: {node: '>=20'}
     peerDependencies:
       '@fastify/websocket': ^10 || ^11
@@ -1333,7 +1333,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  graphql-ws@6.4.3(graphql@17.0.2):
+  graphql-ws@6.5.0(graphql@17.0.2):
     dependencies:
       graphql: 17.0.2
 
