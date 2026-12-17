@@ -3,7 +3,13 @@ import { submitScan } from "../../src/api/scanSubmission";
 import { addScanToQueue } from "../../src/api/offlineQueue";
 import { isNetworkError } from "../../src/api/idempotency";
 
-vi.mock("../../src/api/offlineQueue", () => ({ addScanToQueue: vi.fn() }));
+// An empty queue: these cases cover the direct-send path. Ordering behind queued scans is in scanSubmissionOrdering.test.ts.
+vi.mock("../../src/api/offlineQueue", () => ({
+  addScanToQueue: vi.fn(),
+  getQueuedScans: vi.fn().mockResolvedValue([]),
+  deleteScan: vi.fn(),
+  drainOfflineQueue: vi.fn(),
+}));
 
 const scan = {
   value: "SKU-1",

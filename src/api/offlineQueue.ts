@@ -137,6 +137,18 @@ export function syncOfflineQueue(client: InventoryClient): Promise<SyncSummary> 
   return inFlightSync;
 }
 
+/**
+ * Waits for any sync already running, then runs one more, so scans queued after that run read the queue
+ * are replayed too. Errors from the earlier run belong to its caller and are not rethrown here.
+ */
+export async function drainOfflineQueue(client: InventoryClient): Promise<SyncSummary> {
+  const running = inFlightSync;
+  if (running) {
+    await running.catch(() => undefined);
+  }
+  return syncOfflineQueue(client);
+}
+
 async function replayQueue(client: InventoryClient): Promise<SyncSummary> {
   const scans = (await getQueuedScans())
     .filter((scan): scan is QueuedScan & { id: number } => typeof scan.id === 'number' && !scan.rejected)

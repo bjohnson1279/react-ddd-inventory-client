@@ -1466,9 +1466,6 @@ function App() {
         },
         isOnline,
       );
-      if (submission.outcome === "queued") {
-        setOfflineQueueCount((prev) => prev + 1);
-      }
       setScanHistory((prev) => [
         {
           time: new Date().toLocaleTimeString(),
@@ -1479,7 +1476,9 @@ function App() {
               ? "Success"
               : submission.reason === "offline"
                 ? "Buffered Offline"
-                : "Buffered (network error)",
+                : submission.reason === "behind-queue"
+                  ? "Buffered (behind earlier queued scans)"
+                  : "Buffered (network error)",
         },
         ...prev,
       ]);
@@ -1493,6 +1492,11 @@ function App() {
         setMessage({
           type: "success",
           text: "Connection offline. Scan buffered in local queue.",
+        });
+      } else if (submission.reason === "behind-queue") {
+        setMessage({
+          type: "success",
+          text: "Earlier offline scans have not all synced yet, so this scan was queued behind them and will be sent in order on the next sync. Do not scan it again.",
         });
       } else {
         // Not an error alert: the scan is safely queued, and a manual re-scan would be a new mutation.
@@ -1513,6 +1517,12 @@ function App() {
       ]);
       setMessage({ type: "error", text: (err as Error).message });
     } finally {
+      // A scan sent behind the queue also replays the scans ahead of it, so read the count back.
+      try {
+        setOfflineQueueCount((await getQueuedScans()).length);
+      } catch {
+        // IndexedDB unavailable: leave the count as it was.
+      }
       setLoading(false);
     }
   };
