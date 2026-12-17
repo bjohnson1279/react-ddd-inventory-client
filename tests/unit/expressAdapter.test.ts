@@ -166,6 +166,7 @@ describe("ExpressRESTAdapter Comprehensive Suite", () => {
         "tenant-1",
         "loc-1",
         "user-1",
+        "scan-key-1",
       );
       expect(result).toEqual({ status: "success", matched: true });
       expect(mockFetch).toHaveBeenCalledWith(
@@ -180,7 +181,9 @@ describe("ExpressRESTAdapter Comprehensive Suite", () => {
             tenantId: "tenant-1",
             locationId: "loc-1",
             actorId: "user-1",
+            mutationId: "scan-key-1",
           }),
+          headers: expect.objectContaining({ "Idempotency-Key": "scan-key-1" }),
         }),
       );
     });
