@@ -263,6 +263,7 @@ describe("PythonRESTAdapter Comprehensive Test Suite", () => {
         "tenant-py",
         "loc-dock",
         "actor-1",
+        "scan-key-1",
       );
       expect(scanResult.status).toBe("MATCH");
       expect(mockFetch).toHaveBeenCalledWith(
@@ -277,7 +278,9 @@ describe("PythonRESTAdapter Comprehensive Test Suite", () => {
             tenantId: "tenant-py",
             locationId: "loc-dock",
             actorId: "actor-1",
+            mutationId: "scan-key-1",
           }),
+          headers: expect.objectContaining({ "Idempotency-Key": "scan-key-1" }),
         }),
       );
     });

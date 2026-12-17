@@ -27,11 +27,8 @@ import { FinancialAccountingPanel } from "./components/FinancialAccountingPanel"
 import { AuthView } from "./components/AuthView";
 import type { PythonRESTAdapter } from "./api/python";
 
-import {
-  addScanToQueue,
-  getQueuedScans,
-  syncOfflineQueue,
-} from "./api/offlineQueue";
+import { getQueuedScans, syncOfflineQueue } from "./api/offlineQueue";
+import { submitScan } from "./api/scanSubmission";
 import { AutonomousInventoryDashboard } from "./components/AutonomousInventoryDashboard";
 import { ConformanceDashboardPanel } from "./components/ConformanceDashboardPanel";
 import { ApiSpecViewerPanel } from "./components/ApiSpecViewerPanel";
@@ -1456,8 +1453,9 @@ function App() {
     e.preventDefault();
     setLoading(true);
     try {
-      if (!isOnline) {
-        await addScanToQueue({
+      const submission = await submitScan(
+        client,
+        {
           value: scanVal,
           context: scanContext,
           amount: Number(scanAmount),
@@ -1465,45 +1463,46 @@ function App() {
           tenantId,
           locationId,
           actorId,
+        },
+        isOnline,
+      );
+      setScanHistory((prev) => [
+        {
+          time: new Date().toLocaleTimeString(),
+          scan: scanVal,
+          context: scanContext,
+          status:
+            submission.outcome === "sent"
+              ? "Success"
+              : submission.reason === "offline"
+                ? "Buffered Offline"
+                : submission.reason === "behind-queue"
+                  ? "Buffered (behind earlier queued scans)"
+                  : "Buffered (network error)",
+        },
+        ...prev,
+      ]);
+      setScanVal("");
+      if (submission.outcome === "sent") {
+        setMessage({
+          type: "success",
+          text: "Scan successfully routed to workflow context.",
         });
-        setOfflineQueueCount((prev) => prev + 1);
-        setScanHistory((prev) => [
-          {
-            time: new Date().toLocaleTimeString(),
-            scan: scanVal,
-            context: scanContext,
-            status: "Buffered Offline",
-          },
-          ...prev,
-        ]);
-        setScanVal("");
+      } else if (submission.reason === "offline") {
         setMessage({
           type: "success",
           text: "Connection offline. Scan buffered in local queue.",
         });
-      } else {
-        await client.scanBarcode(
-          scanVal,
-          scanContext,
-          Number(scanAmount),
-          Number(scanActualQty),
-          tenantId,
-          locationId,
-          actorId,
-        );
-        setScanHistory((prev) => [
-          {
-            time: new Date().toLocaleTimeString(),
-            scan: scanVal,
-            context: scanContext,
-            status: "Success",
-          },
-          ...prev,
-        ]);
-        setScanVal("");
+      } else if (submission.reason === "behind-queue") {
         setMessage({
           type: "success",
-          text: "Scan successfully routed to workflow context.",
+          text: "Earlier offline scans have not all synced yet, so this scan was queued behind them and will be sent in order on the next sync. Do not scan it again.",
+        });
+      } else {
+        // Not an error alert: the scan is safely queued, and a manual re-scan would be a new mutation.
+        setMessage({
+          type: "success",
+          text: "Network error: the scan was buffered in the local queue and will be retried on the next sync. Do not scan it again.",
         });
       }
     } catch (err: unknown) {
@@ -1518,6 +1517,12 @@ function App() {
       ]);
       setMessage({ type: "error", text: (err as Error).message });
     } finally {
+      // A scan sent behind the queue also replays the scans ahead of it, so read the count back.
+      try {
+        setOfflineQueueCount((await getQueuedScans()).length);
+      } catch {
+        // IndexedDB unavailable: leave the count as it was.
+      }
       setLoading(false);
     }
   };
