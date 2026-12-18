@@ -30,11 +30,5 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^4.1.12"
-  },
-  "overrides": {
-    "@vitest/mocker": ">=4.1.12",
-    "esbuild": "^0.25.0",
-    "source-map-js": ">=1.2.2",
-    "ws": "^8.17.1"
   }
 }
