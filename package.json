@@ -28,7 +28,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "jsdom": "^31.3.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vitest": "^4.1.12"
   }
 }
