@@ -15,7 +15,7 @@ test.describe('Admin Portal Sub-Consoles', () => {
             },
             {
               name: 'backend_type',
-              value: 'express'
+              value: 'fastify'
             }
           ]
         }

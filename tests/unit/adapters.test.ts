@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { GraphQLAdapter } from "../../src/api/graphql";
-import { ExpressRESTAdapter } from "../../src/api/express";
+import { FastifyRESTAdapter } from "../../src/api/fastify";
 import { LaravelRESTAdapter } from "../../src/api/laravel";
 import { PythonRESTAdapter } from "../../src/api/python";
 
@@ -179,7 +179,7 @@ describe("Inventory Backend API Adapters", () => {
     });
   });
 
-  describe("ExpressRESTAdapter", () => {
+  describe("FastifyRESTAdapter", () => {
     it("should attempt setup when login credentials fail", async () => {
       const mockFetch = vi
         .fn()
@@ -197,11 +197,11 @@ describe("Inventory Backend API Adapters", () => {
         // Second login attempt succeeds
         .mockResolvedValueOnce({
           ok: true,
-          json: async () => ({ token: "mock-express-jwt-token" }),
+          json: async () => ({ token: "mock-fastify-jwt-token" }),
         });
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const token = await adapter.login(
         "tenant-test",
         "admin-user",
@@ -209,7 +209,7 @@ describe("Inventory Backend API Adapters", () => {
         "password",
       );
 
-      expect(token).toBe("mock-express-jwt-token");
+      expect(token).toBe("mock-fastify-jwt-token");
       expect(mockFetch).toHaveBeenCalledTimes(3);
     });
 
@@ -221,7 +221,7 @@ describe("Inventory Backend API Adapters", () => {
         ],
       });
       global.fetch = mockFetch;
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const suggestions = await adapter.getSlottingSuggestions("tenant-test");
       expect(suggestions).toHaveLength(1);
       expect(suggestions[0].sku).toBe("SKU-A");
@@ -233,7 +233,7 @@ describe("Inventory Backend API Adapters", () => {
         json: async () => ({ isValid: true }),
       });
       global.fetch = mockFetch;
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const result = await adapter.verifyComplianceLedger("tenant-1");
       expect(result).toEqual({ isValid: true });
       expect(mockFetch).toHaveBeenCalledWith(
@@ -252,7 +252,7 @@ describe("Inventory Backend API Adapters", () => {
         }),
       });
       global.fetch = mockFetch;
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const result = await adapter.verifyComplianceLedger("tenant-1");
       expect(result).toEqual({
         isValid: false,
@@ -272,7 +272,7 @@ describe("Inventory Backend API Adapters", () => {
         text: async () => JSON.stringify({ error: "Invalid SKU provided" }),
       });
       global.fetch = mockFetch;
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
 
       await expect(adapter.getInventoryItems()).rejects.toThrow(
         "Invalid SKU provided",
@@ -286,7 +286,7 @@ describe("Inventory Backend API Adapters", () => {
         text: async () => JSON.stringify({ message: "Validation failed" }),
       });
       global.fetch = mockFetch;
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
 
       await expect(adapter.getInventoryItems()).rejects.toThrow(
         "HTTP 400 Error",
@@ -299,7 +299,7 @@ describe("Inventory Backend API Adapters", () => {
         text: async () => "Bad Gateway",
       });
       global.fetch = mockFetch;
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
 
       await expect(adapter.getInventoryItems()).rejects.toThrow("Bad Gateway");
     });
@@ -311,7 +311,7 @@ describe("Inventory Backend API Adapters", () => {
         text: async () => "",
       });
       global.fetch = mockFetch;
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
 
       await expect(adapter.getInventoryItems()).rejects.toThrow(
         "HTTP 500 Error",
@@ -319,7 +319,7 @@ describe("Inventory Backend API Adapters", () => {
     });
 
     it("should throw when login password parameter is omitted", async () => {
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       await expect(adapter.login("tenant-test", "user-test")).rejects.toThrow(
         "Authentication failed: Missing required password parameter.",
       );
@@ -340,7 +340,7 @@ describe("Inventory Backend API Adapters", () => {
         });
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       await expect(
         adapter.login("tenant-test", "admin-user", "admin", "password"),
       ).rejects.toThrow(
@@ -354,7 +354,7 @@ describe("Inventory Backend API Adapters", () => {
         .mockRejectedValue(new Error("Network connection dropped"));
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const products = await adapter.getProducts();
       expect(products).toEqual([]);
     });
@@ -397,7 +397,7 @@ describe("Inventory Backend API Adapters", () => {
         });
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const products = await adapter.getProducts();
       expect(products).toHaveLength(2);
       expect(
@@ -412,7 +412,7 @@ describe("Inventory Backend API Adapters", () => {
       const mockFetch = vi.fn();
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const pos = await adapter.getPurchaseOrders("tenant-empty");
       expect(pos).toEqual([]);
       expect(mockFetch).not.toHaveBeenCalled();
@@ -434,7 +434,7 @@ describe("Inventory Backend API Adapters", () => {
       });
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const pos = await adapter.getPurchaseOrders("tenant-po");
       expect(pos).toHaveLength(1);
       expect(pos[0].id).toBe("po-1");
@@ -452,7 +452,7 @@ describe("Inventory Backend API Adapters", () => {
       });
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       await adapter.createPurchaseOrder("tenant-po", "Supplier X", [
         { sku: "SKU-X", quantity: 10, unitCostCents: 50 },
       ]);
@@ -469,7 +469,7 @@ describe("Inventory Backend API Adapters", () => {
       });
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       await adapter.createJournalEntry(
         "tenant-1",
         "Received goods",
@@ -531,7 +531,7 @@ describe("Inventory Backend API Adapters", () => {
       });
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const report = await adapter.getForecastingReport("loc-1");
 
       expect(report).toHaveLength(2);
@@ -556,7 +556,7 @@ describe("Inventory Backend API Adapters", () => {
         .mockRejectedValue(new Error("Failed to fetch outbox stats"));
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const stats = await adapter.getOutboxStats();
       expect(stats).toEqual({
         pendingCount: 0,
@@ -584,7 +584,7 @@ describe("Inventory Backend API Adapters", () => {
       });
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const events = await adapter.getDeadLetterEvents(5);
 
       expect(events).toHaveLength(2);
@@ -617,7 +617,7 @@ describe("Inventory Backend API Adapters", () => {
       });
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const route = await adapter.getOptimizedPickRoute("tenant-1", [
         "SKU-1",
         "SKU-2",
@@ -1383,7 +1383,7 @@ describe("Inventory Backend API Adapters", () => {
     });
   });
 
-  describe("ExpressRESTAdapter RFID methods", () => {
+  describe("FastifyRESTAdapter RFID methods", () => {
     it("should query rfid tags, assign, and simulate scans", async () => {
       const mockFetch = vi
         .fn()
@@ -1413,7 +1413,7 @@ describe("Inventory Backend API Adapters", () => {
         });
       global.fetch = mockFetch;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
       const tags = await adapter.getRfidTags("tenant-1");
       expect(tags).toHaveLength(1);
       expect(tags[0].epc).toBe("EPC-EXP-1");
@@ -1456,7 +1456,7 @@ describe("Inventory Backend API Adapters", () => {
       const originalWebSocket = global.WebSocket;
       global.WebSocket = MockWebSocket as any;
 
-      const adapter = new ExpressRESTAdapter();
+      const adapter = new FastifyRESTAdapter();
 
       // Test subscribeRfidScans
       const onScanProcessed = vi.fn();
@@ -1477,7 +1477,7 @@ describe("Inventory Backend API Adapters", () => {
       rfidWs.onmessage({ data: "INVALID_JSON_STRING" });
 
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "Express WS Rfid Parse Error:",
+        "Fastify WS Rfid Parse Error:",
         expect.any(SyntaxError),
       );
       expect(onScanProcessed).not.toHaveBeenCalled();
@@ -1509,7 +1509,7 @@ describe("Inventory Backend API Adapters", () => {
       // Trigger onerror
       rfidWs.onerror("WS Error Test");
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "Express WS Rfid Error:",
+        "Fastify WS Rfid Error:",
         "WS Error Test",
       );
 
@@ -1529,7 +1529,7 @@ describe("Inventory Backend API Adapters", () => {
       barcodeWs.onmessage({ data: "INVALID_JSON_STRING" });
 
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "Express WS Parse Error:",
+        "Fastify WS Parse Error:",
         expect.any(SyntaxError),
       );
       expect(onBarcodeScan).not.toHaveBeenCalled();
@@ -1557,7 +1557,7 @@ describe("Inventory Backend API Adapters", () => {
       // Trigger onerror
       barcodeWs.onerror("WS Error Test Barcode");
       expect(consoleErrorSpy).toHaveBeenCalledWith(
-        "Express WS Error:",
+        "Fastify WS Error:",
         "WS Error Test Barcode",
       );
 

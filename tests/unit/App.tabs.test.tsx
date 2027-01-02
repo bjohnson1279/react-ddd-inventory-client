@@ -308,7 +308,7 @@ function setupSession(role = 'admin') {
   localStorage.setItem('auth_actor', 'operator-42');
 }
 
-function mountApp(backendType: 'express' | 'python' = 'express') {
+function mountApp(backendType: 'fastify' | 'python' = 'fastify') {
   vi.mocked(useInventory).mockReturnValue({
     client: api as any,
     backendType,
@@ -340,9 +340,9 @@ afterEach(() => {
 });
 
 describe('App navigation tabs and inline workflows', () => {
-  it('navigates across all Express admin sidebar tabs without crashing', async () => {
+  it('navigates across all Fastify admin sidebar tabs without crashing', async () => {
     setupSession('admin');
-    const { container } = mountApp('express');
+    const { container } = mountApp('fastify');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh Stock' })).toBeEnabled());
 
     const navLinks = Array.from(container.querySelectorAll('.nav-link'));
@@ -373,7 +373,7 @@ describe('App navigation tabs and inline workflows', () => {
 
   it('exercises Compliance Ledger verify, reconstruct, and replay workflows', async () => {
     setupSession('admin');
-    mountApp('express');
+    mountApp('fastify');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh Stock' })).toBeEnabled());
 
     fireEvent.click(screen.getByText(/Compliance Ledger/));
@@ -394,7 +394,7 @@ describe('App navigation tabs and inline workflows', () => {
 
   it('exercises Admin Portal audit, discrepancy resolution, outbox retry, cache stats/flush, and user invite', async () => {
     setupSession('admin');
-    mountApp('express');
+    mountApp('fastify');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh Stock' })).toBeEnabled());
 
     fireEvent.click(screen.getByText(/Admin Portal/));
@@ -431,7 +431,7 @@ describe('App navigation tabs and inline workflows', () => {
 
   it('exercises Purchase Orders, Warehouse Layout, Webhooks, Onboarding, and Operational Depth actions', async () => {
     setupSession('admin');
-    mountApp('express');
+    mountApp('fastify');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh Stock' })).toBeEnabled());
 
     // Purchase Orders: approve & send existing POs
@@ -485,7 +485,7 @@ describe('App navigation tabs and inline workflows', () => {
 
   it('exercises all Admin Portal sub-tabs and their inline actions', async () => {
     setupSession('admin');
-    const { container } = mountApp('express');
+    const { container } = mountApp('fastify');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh Stock' })).toBeEnabled());
 
     fireEvent.click(screen.getByText(/Admin Portal/));
@@ -545,7 +545,7 @@ describe('App navigation tabs and inline workflows', () => {
 
   it('submits inline forms across Catalog, Scanning, Ledger, Serials, Routing, POs, Warehouse, and Webhooks', async () => {
     setupSession('admin');
-    const { container } = mountApp('express');
+    const { container } = mountApp('fastify');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Refresh Stock' })).toBeEnabled());
 
     const submitAllFormsOnTab = (tabRegex: RegExp) => {

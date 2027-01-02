@@ -7,17 +7,17 @@ interface ConformanceDashboardPanelProps {
 
 
 const conformanceResults = [
-  { module: 'Inventory CRUD', graphql: { pass: 24, fail: 0, skip: 0 }, express: { pass: 24, fail: 0, skip: 0 }, php: { pass: 23, fail: 1, skip: 0 }, python: { pass: 24, fail: 0, skip: 0 } },
-  { module: 'Accounting Ledger', graphql: { pass: 15, fail: 0, skip: 0 }, express: { pass: 15, fail: 0, skip: 0 }, php: { pass: 15, fail: 0, skip: 0 }, python: { pass: 15, fail: 0, skip: 0 } },
-  { module: 'Compliance Rules', graphql: { pass: 10, fail: 0, skip: 0 }, express: { pass: 10, fail: 0, skip: 0 }, php: { pass: 9, fail: 0, skip: 1 }, python: { pass: 10, fail: 0, skip: 0 } },
+  { module: 'Inventory CRUD', graphql: { pass: 24, fail: 0, skip: 0 }, fastify: { pass: 24, fail: 0, skip: 0 }, php: { pass: 23, fail: 1, skip: 0 }, python: { pass: 24, fail: 0, skip: 0 } },
+  { module: 'Accounting Ledger', graphql: { pass: 15, fail: 0, skip: 0 }, fastify: { pass: 15, fail: 0, skip: 0 }, php: { pass: 15, fail: 0, skip: 0 }, python: { pass: 15, fail: 0, skip: 0 } },
+  { module: 'Compliance Rules', graphql: { pass: 10, fail: 0, skip: 0 }, fastify: { pass: 10, fail: 0, skip: 0 }, php: { pass: 9, fail: 0, skip: 1 }, python: { pass: 10, fail: 0, skip: 0 } },
 ];
 
 const totalStats = conformanceResults.reduce(
   (acc, cur) => {
     acc.total += 4 * (cur.graphql.pass + cur.graphql.fail + cur.graphql.skip);
-    acc.pass += cur.graphql.pass + cur.express.pass + cur.php.pass + cur.python.pass;
-    acc.fail += cur.graphql.fail + cur.express.fail + cur.php.fail + cur.python.fail;
-    acc.skip += cur.graphql.skip + cur.express.skip + cur.php.skip + cur.python.skip;
+    acc.pass += cur.graphql.pass + cur.fastify.pass + cur.php.pass + cur.python.pass;
+    acc.fail += cur.graphql.fail + cur.fastify.fail + cur.php.fail + cur.python.fail;
+    acc.skip += cur.graphql.skip + cur.fastify.skip + cur.php.skip + cur.python.skip;
     return acc;
   },
   { total: 0, pass: 0, fail: 0, skip: 0 }
@@ -27,7 +27,7 @@ export const ConformanceDashboardPanel: React.FC<ConformanceDashboardPanelProps>
   // --- Section A: Live Backend Health Monitor ---
   const [healthData, setHealthData] = useState([
     { name: 'GraphQL', port: 4000, status: 'Checking', latency: 0, lastChecked: Date.now() },
-    { name: 'Express REST', port: 5000, status: 'Checking', latency: 0, lastChecked: Date.now() },
+    { name: 'Fastify REST', port: 5000, status: 'Checking', latency: 0, lastChecked: Date.now() },
     { name: 'PHP REST', port: 8000, status: 'Checking', latency: 0, lastChecked: Date.now() },
     { name: 'Python FastAPI', port: 8001, status: 'Checking', latency: 0, lastChecked: Date.now() }
   ]);
@@ -38,7 +38,7 @@ export const ConformanceDashboardPanel: React.FC<ConformanceDashboardPanelProps>
     setIsRefreshing(true);
     const endpoints = [
       { name: 'GraphQL', url: 'http://localhost:4000' },
-      { name: 'Express REST', url: 'http://localhost:5000' },
+      { name: 'Fastify REST', url: 'http://localhost:5000' },
       { name: 'PHP REST', url: 'http://localhost:8000' },
       { name: 'Python FastAPI', url: 'http://localhost:8001' }
     ];
@@ -86,7 +86,7 @@ export const ConformanceDashboardPanel: React.FC<ConformanceDashboardPanelProps>
 
   // --- Section C: API Response Comparison Tool ---
   const [selectedOperation, setSelectedOperation] = useState('inventory');
-  const [comparisonResults, setComparisonResults] = useState<{ graphql?: any, express?: any, php?: any, python?: any } | null>(null);
+  const [comparisonResults, setComparisonResults] = useState<{ graphql?: any, fastify?: any, php?: any, python?: any } | null>(null);
   const [isComparing, setIsComparing] = useState(false);
 
   const handleCompare = async () => {
@@ -129,14 +129,14 @@ export const ConformanceDashboardPanel: React.FC<ConformanceDashboardPanelProps>
         }
       };
 
-      const [graphqlRes, expressRes, phpRes, pythonRes] = await Promise.all([
+      const [graphqlRes, fastifyRes, phpRes, pythonRes] = await Promise.all([
         fetchApi('http://localhost:4000', true),
         fetchApi('http://localhost:5000', false),
         fetchApi('http://localhost:8000', false),
         fetchApi('http://localhost:8001', false)
       ]);
 
-      setComparisonResults({ graphql: graphqlRes, express: expressRes, php: phpRes, python: pythonRes });
+      setComparisonResults({ graphql: graphqlRes, fastify: fastifyRes, php: phpRes, python: pythonRes });
     } catch(e) {
       console.error(e);
     } finally {
@@ -149,7 +149,7 @@ export const ConformanceDashboardPanel: React.FC<ConformanceDashboardPanelProps>
       <div className="flex-between" style={{ marginBottom: '1.5rem' }}>
         <div>
           <h2 style={{ fontFamily: 'var(--font-title)', fontSize: '1.5rem', fontWeight: 700 }}>Cross-Backend Conformance</h2>
-          <p style={{ color: 'var(--text-muted)' }}>Monitor health and parity across GraphQL, Express, and PHP backends</p>
+          <p style={{ color: 'var(--text-muted)' }}>Monitor health and parity across GraphQL, Fastify, and PHP backends</p>
         </div>
       </div>
 
@@ -207,7 +207,7 @@ export const ConformanceDashboardPanel: React.FC<ConformanceDashboardPanelProps>
               <tr>
                 <th>Test Module</th>
                 <th>GraphQL (4000)</th>
-                <th>Express REST (5000)</th>
+                <th>Fastify REST (5000)</th>
                 <th>PHP REST (8000)</th>
                 <th>Python FastAPI (8000)</th>
               </tr>
@@ -222,9 +222,9 @@ export const ConformanceDashboardPanel: React.FC<ConformanceDashboardPanelProps>
                     {row.graphql.skip > 0 && <span style={{ color: 'var(--warning)' }}>⏭️ {row.graphql.skip}</span>}
                   </td>
                   <td>
-                    <span style={{ color: 'var(--success)' }}>✅ {row.express.pass}</span>{' '}
-                    {row.express.fail > 0 && <span style={{ color: 'var(--error)' }}>❌ {row.express.fail}</span>}{' '}
-                    {row.express.skip > 0 && <span style={{ color: 'var(--warning)' }}>⏭️ {row.express.skip}</span>}
+                    <span style={{ color: 'var(--success)' }}>✅ {row.fastify.pass}</span>{' '}
+                    {row.fastify.fail > 0 && <span style={{ color: 'var(--error)' }}>❌ {row.fastify.fail}</span>}{' '}
+                    {row.fastify.skip > 0 && <span style={{ color: 'var(--warning)' }}>⏭️ {row.fastify.skip}</span>}
                   </td>
                   <td>
                     <span style={{ color: 'var(--success)' }}>✅ {row.php.pass}</span>{' '}
@@ -263,8 +263,8 @@ export const ConformanceDashboardPanel: React.FC<ConformanceDashboardPanelProps>
               <pre><code>{JSON.stringify(comparisonResults.graphql, null, 2)}</code></pre>
             </div>
             <div className="response-box">
-              <h4 style={{ color: 'var(--primary)', marginBottom: '0.5rem' }}>Express (Port 5000)</h4>
-              <pre><code>{JSON.stringify(comparisonResults.express, null, 2)}</code></pre>
+              <h4 style={{ color: 'var(--primary)', marginBottom: '0.5rem' }}>Fastify (Port 5000)</h4>
+              <pre><code>{JSON.stringify(comparisonResults.fastify, null, 2)}</code></pre>
             </div>
             <div className="response-box">
               <h4 style={{ color: 'var(--info)', marginBottom: '0.5rem' }}>PHP (Port 8000)</h4>

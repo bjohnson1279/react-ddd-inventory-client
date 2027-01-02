@@ -20,7 +20,7 @@ describe("SupplierCollaborationPortal", () => {
       <InventoryClientContext.Provider
         value={{
           client: mockClient as any,
-          backendType: "express",
+          backendType: "fastify",
           setBackendType: vi.fn(),
         }}
       >

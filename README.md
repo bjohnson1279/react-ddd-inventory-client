@@ -2,13 +2,13 @@
 
 A modern, high-performance web client for multi-tenant inventory control and operations. Built with React 19, TypeScript, Vite, and designed with Domain-Driven Design (DDD) principles.
 
-This control center interacts seamlessly across multiple backend API node implementations (GraphQL, Express, Laravel, Python) to manage real-time stock levels, double-entry general ledger, order routing, warehouse layouts, demand forecasting, RFID ingestion, and automated compliance auditing.
+This control center interacts seamlessly across multiple backend API node implementations (GraphQL, Fastify, Laravel, Python) to manage real-time stock levels, double-entry general ledger, order routing, warehouse layouts, demand forecasting, RFID ingestion, and automated compliance auditing.
 
 ---
 
 ## 🚀 Key Features
 
-- **Multi-Backend API Interchangeability**: Switch dynamically between GraphQL (Port 4000), Express REST (Port 5000), Laravel REST (Port 8000), and Python REST (Port 8001) backends with automatic health monitoring and latency checks.
+- **Multi-Backend API Interchangeability**: Switch dynamically between GraphQL (Port 4000), Fastify REST (Port 5000), Laravel REST (Port 8000), and Python REST (Port 8001) backends with automatic health monitoring and latency checks.
 - **Operations Dashboard**: Real-time stock level monitoring, low-stock alerts, and double-entry general ledger summaries.
 - **Barcode & RFID Workflows**: Live barcode scanning simulator, offline PWA queueing with IndexedDB auto-sync, and RFID bulk tag ingestion.
 - **Warehouse Management (WMS)**: Interactive 2D bin capacity heat maps, pick path sequencing, putaway suggestions, and AI-driven slotting optimization.
@@ -36,8 +36,8 @@ Create a `.env` file in the root directory or configure environment variables in
 # GraphQL API Backend Endpoint
 VITE_GRAPHQL_HTTP_URL=http://localhost:4000/graphql
 
-# Express REST API Endpoint
-VITE_EXPRESS_API_URL=http://localhost:5000
+# Fastify REST API Endpoint
+VITE_FASTIFY_API_URL=http://localhost:5000
 
 # Laravel REST API Endpoint
 VITE_LARAVEL_API_URL=http://localhost:8000
@@ -124,7 +124,7 @@ The containerized web app will run on port `3005` (`http://localhost:3005`).
 ```
 .
 ├── src/
-│   ├── api/             # API client interfaces, adapters (GraphQL, Express, Laravel, Python) & offline queue
+│   ├── api/             # API client interfaces, adapters (GraphQL, Fastify, Laravel, Python) & offline queue
 │   ├── components/      # Domain panels, dashboards & UI components
 │   ├── panels/          # Advanced enterprise panels (Intercompany, API Usage)
 │   ├── App.tsx          # Main control center application layout & state

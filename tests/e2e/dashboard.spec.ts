@@ -15,7 +15,7 @@ test.describe('Dashboard Shell & Core Workflows', () => {
             },
             {
               name: 'backend_type',
-              value: 'express'
+              value: 'fastify'
             }
           ]
         }

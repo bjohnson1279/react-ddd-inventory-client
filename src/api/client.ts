@@ -386,7 +386,7 @@ export interface IntercompanyTransfer {
   status?: string;
 }
 
-export type BackendType = "graphql" | "express" | "laravel" | "python";
+export type BackendType = "graphql" | "fastify" | "laravel" | "python";
 export type Tab =
   | "dashboard"
   | "onboarding"

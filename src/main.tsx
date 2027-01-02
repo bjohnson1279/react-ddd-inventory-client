@@ -4,15 +4,17 @@ import App from './App.tsx';
 import { InventoryClientContext, BackendType, InventoryClient } from './api/client';
 import { CanonicalApiClient, StorageMode } from './api/canonical';
 import { GraphQLAdapter } from './api/graphql';
-import { ExpressRESTAdapter } from './api/express';
+import { FastifyRESTAdapter } from './api/fastify';
 import { LaravelRESTAdapter } from './api/laravel';
 import { PythonRESTAdapter } from './api/python';
 import './index.css';
 
 function ClientProvider({ children }: { children: React.ReactNode }) {
-  const [backendType, setBackendTypeState] = useState<BackendType>(
-    (localStorage.getItem('backend_type') as BackendType) || 'graphql'
-  );
+  const [backendType, setBackendTypeState] = useState<BackendType>(() => {
+    // The Fastify backend was saved as "express" before it was renamed
+    if (localStorage.getItem('backend_type') === 'express') localStorage.setItem('backend_type', 'fastify');
+    return (localStorage.getItem('backend_type') as BackendType) || 'graphql';
+  });
   const [storageMode, setStorageModeState] = useState<StorageMode>(() => {
     const stored = localStorage.getItem('storage_mode');
     if (stored === 'canonical' || stored === 'legacy') return stored;
@@ -34,8 +36,8 @@ function ClientProvider({ children }: { children: React.ReactNode }) {
 
   const client = useMemo<InventoryClient>(() => {
     switch (backendType) {
-      case 'express':
-        return new ExpressRESTAdapter();
+      case 'fastify':
+        return new FastifyRESTAdapter();
       case 'laravel':
         return new LaravelRESTAdapter();
       case 'python':

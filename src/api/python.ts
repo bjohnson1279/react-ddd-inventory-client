@@ -604,7 +604,7 @@ export class PythonRESTAdapter implements InventoryClient {
     };
   }
 
-  // --- Advanced Admin Operations for Express ---
+  // --- Advanced Admin Operations for Fastify ---
 
   // Order Routing
   async routeOrder(
@@ -878,7 +878,7 @@ export class PythonRESTAdapter implements InventoryClient {
     );
   }
 
-  // --- Unified Admin Portal Operations for Express ---
+  // --- Unified Admin Portal Operations for Fastify ---
   async getUsers(tenantId: string): Promise<User[]> {
     const res = await this.request(
       "GET",

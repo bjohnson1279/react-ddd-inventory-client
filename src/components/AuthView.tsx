@@ -62,7 +62,7 @@ export const AuthView: React.FC<AuthViewProps> = ({
             style={{ padding: "0.4rem 1rem", marginLeft: "0.5rem" }}
           >
             <option value="graphql">GraphQL API (Port 4000)</option>
-            <option value="express">Express REST API (Port 5000)</option>
+            <option value="fastify">Fastify REST API (Port 5000)</option>
             <option value="laravel">Laravel REST API (Port 8000)</option>
             <option value="python">Python REST API (Port 8001)</option>
           </select>

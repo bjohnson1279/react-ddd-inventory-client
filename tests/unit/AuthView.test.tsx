@@ -5,7 +5,7 @@ import "@testing-library/jest-dom";
 
 describe("AuthView Component", () => {
   const defaultProps: AuthViewProps = {
-    backendType: "express",
+    backendType: "fastify",
     setBackendType: vi.fn(),
     loginTenant: "tenant-1",
     setLoginTenant: vi.fn(),
@@ -28,7 +28,7 @@ describe("AuthView Component", () => {
       screen.getByRole("heading", { name: "System Authentication" }),
     ).toBeInTheDocument();
 
-    expect(screen.getByLabelText("Backend API Node:")).toHaveValue("express");
+    expect(screen.getByLabelText("Backend API Node:")).toHaveValue("fastify");
     expect(screen.getByLabelText("Tenant ID")).toHaveValue("tenant-1");
     expect(screen.getByLabelText("Actor ID / Email")).toHaveValue("admin-user");
     expect(screen.getByLabelText("Assigned Role")).toHaveValue("admin");

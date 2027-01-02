@@ -26,7 +26,7 @@ describe("InventoryClientContext", () => {
   it("provides the context value to consumers within a Provider", () => {
     const mockContextValue: ClientContextType = {
       client: {} as any,
-      backendType: "express",
+      backendType: "fastify",
       setBackendType: vi.fn(),
     };
 
@@ -105,7 +105,7 @@ describe("useInventory", () => {
   it("returns context when used within InventoryClientProvider", () => {
     const mockContextValue: ClientContextType = {
       client: {} as any, // Mock client
-      backendType: "express",
+      backendType: "fastify",
       setBackendType: vi.fn(),
     };
 
@@ -147,7 +147,7 @@ describe("useInventory", () => {
   it("updates when the context value changes dynamically in provider rerender", () => {
     const initialValue: ClientContextType = {
       client: {} as any,
-      backendType: "express",
+      backendType: "fastify",
       setBackendType: vi.fn(),
     };
 
@@ -167,7 +167,7 @@ describe("useInventory", () => {
 
     const { result, rerender } = renderHook(() => useInventory(), { wrapper });
 
-    expect(result.current.backendType).toBe("express");
+    expect(result.current.backendType).toBe("fastify");
 
     contextValue = updatedValue;
     rerender();

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
-import { ExpressRESTAdapter } from "../../src/api/express";
+import { FastifyRESTAdapter } from "../../src/api/fastify";
 
-describe("Performance: ExpressRESTAdapter getValuationReport", () => {
+describe("Performance: FastifyRESTAdapter getValuationReport", () => {
   it("should calculate valuation report efficiently and correctly with dense chunking (< 150ms)", async () => {
-    const adapter = new ExpressRESTAdapter();
+    const adapter = new FastifyRESTAdapter();
 
     const numProducts = 100;
     const variantsPerProduct = 10;
@@ -69,7 +69,7 @@ describe("Performance: ExpressRESTAdapter getValuationReport", () => {
     const duration = performance.now() - start;
 
     console.log(
-      `[Express Valuation Report Benchmark] Duration: ${duration.toFixed(2)}ms, items: ${report.length}`,
+      `[Fastify Valuation Report Benchmark] Duration: ${duration.toFixed(2)}ms, items: ${report.length}`,
     );
 
     expect(report).toHaveLength(1000);
