@@ -1679,87 +1679,19 @@ describe("FastifyRESTAdapter Comprehensive Suite", () => {
       );
     });
 
-    it("should auto-recover via /auth/setup when direct login fails with credentials error", async () => {
+    it("should report a failed login without creating an organization", async () => {
       const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      const mockFetch = vi
-        .fn()
-        // First login attempt fails with 401 invalid credentials
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          text: async () => JSON.stringify({ error: "Invalid credentials" }),
-        })
-        // Setup call succeeds
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ success: true }),
-        })
-        // Subsequent login call succeeds
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ token: "recovered-token-789" }),
-        });
-      global.fetch = mockFetch;
-
-      const token = await adapter.login("tenant-recovery", "leadAdmin", "ADMIN", "recoveryPassword");
-      expect(token).toBe("recovered-token-789");
-
-      // Verify setup call payload
-      expect(mockFetch).toHaveBeenNthCalledWith(
-        2,
-        "http://localhost:5000/api/auth/setup",
-        expect.objectContaining({
-          method: "POST",
-          body: JSON.stringify({
-            orgName: "Organization tenant-recovery",
-            tenantId: "tenant-recovery",
-            adminName: "leadAdmin",
-            adminEmail: "leadAdmin@example.com",
-            adminPassword: "recoveryPassword",
-          }),
-        }),
-      );
-
-      // Verify subsequent login call
-      expect(mockFetch).toHaveBeenNthCalledWith(
-        3,
-        "http://localhost:5000/api/auth/login",
-        expect.objectContaining({
-          method: "POST",
-          body: JSON.stringify({
-            tenantId: "tenant-recovery",
-            email: "leadAdmin@example.com",
-            password: "recoveryPassword",
-          }),
-        }),
-      );
-
-      errorSpy.mockRestore();
-    });
-
-    it("should throw descriptive error when setup auto-recovery also fails", async () => {
-      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      const mockFetch = vi
-        .fn()
-        // First login attempt fails
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          text: async () => JSON.stringify({ error: "Invalid credentials" }),
-        })
-        // Setup call fails
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 500,
-          text: async () => JSON.stringify({ error: "Database setup timeout" }),
-        });
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 401,
+        text: async () => JSON.stringify({ error: "Invalid credentials" }),
+      });
       global.fetch = mockFetch;
 
       await expect(
-        adapter.login("tenant-recovery", "admin", "ADMIN", "secret"),
-      ).rejects.toThrow(
-        "Login failed, and setup auto-recovery also failed: Database setup timeout",
-      );
+        adapter.login("tenant-typo", "admin@test.com", "admin", "password"),
+      ).rejects.toThrow("Invalid credentials");
+      expect(mockFetch).toHaveBeenCalledTimes(1);
 
       errorSpy.mockRestore();
     });

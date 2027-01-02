@@ -180,39 +180,6 @@ describe("Inventory Backend API Adapters", () => {
   });
 
   describe("FastifyRESTAdapter", () => {
-    it("should attempt setup when login credentials fail", async () => {
-      const mockFetch = vi
-        .fn()
-        // First login attempt fails (401 Unauthorized)
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          text: async () => JSON.stringify({ error: "Invalid credentials" }),
-        })
-        // Setup registration succeeds
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ message: "Setup completed" }),
-        })
-        // Second login attempt succeeds
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ token: "mock-fastify-jwt-token" }),
-        });
-      global.fetch = mockFetch;
-
-      const adapter = new FastifyRESTAdapter();
-      const token = await adapter.login(
-        "tenant-test",
-        "admin-user",
-        "admin",
-        "password",
-      );
-
-      expect(token).toBe("mock-fastify-jwt-token");
-      expect(mockFetch).toHaveBeenCalledTimes(3);
-    });
-
     it("should query slotting suggestions route successfully", async () => {
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,
@@ -325,27 +292,21 @@ describe("Inventory Backend API Adapters", () => {
       );
     });
 
-    it("should throw an error when both login and setup auto-recovery fail", async () => {
-      const mockFetch = vi
-        .fn()
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          text: async () => JSON.stringify({ error: "Invalid credentials" }),
-        })
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 500,
-          text: async () => JSON.stringify({ error: "Database offline" }),
-        });
+    it("should report a failed login without creating an organization", async () => {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 401,
+        text: async () => JSON.stringify({ error: "Invalid credentials" }),
+      });
       global.fetch = mockFetch;
 
-      const adapter = new FastifyRESTAdapter();
       await expect(
-        adapter.login("tenant-test", "admin-user", "admin", "password"),
-      ).rejects.toThrow(
-        "Login failed, and setup auto-recovery also failed: Database offline",
-      );
+        new FastifyRESTAdapter().login("tenant-typo", "admin@test.com", "admin", "password"),
+      ).rejects.toThrow("Invalid credentials");
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      errorSpy.mockRestore();
     });
 
     it("should return empty list when getProducts fails with a network error", async () => {
@@ -939,61 +900,21 @@ describe("Inventory Backend API Adapters", () => {
         );
       });
 
-      it("should handle setup auto-recovery when initial login fails with 401", async () => {
-        const mockFetch = vi
-          .fn()
-          // Initial login fails
-          .mockResolvedValueOnce({
-            ok: false,
-            status: 401,
-            text: async () => JSON.stringify({ error: "Invalid credentials" }),
-          })
-          // Setup endpoint succeeds
-          .mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({ message: "Setup success" }),
-          })
-          // Retry login succeeds
-          .mockResolvedValueOnce({
-            ok: true,
-            json: async () => ({ token: "recovered-token" }),
-          });
+      it("should report a failed login without creating an organization", async () => {
+        const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+        const mockFetch = vi.fn().mockResolvedValue({
+          ok: false,
+          status: 401,
+          text: async () => JSON.stringify({ error: "Invalid credentials" }),
+        });
         global.fetch = mockFetch;
 
-        const adapter = new LaravelRESTAdapter();
-        const token = await adapter.login(
-          "tenant-2",
-          "user2",
-          "user",
-          "password123",
-        );
-
-        expect(token).toBe("recovered-token");
-        expect(mockFetch).toHaveBeenCalledTimes(3);
-      });
-
-      it("should throw error when both login and auto-recovery setup fail", async () => {
-        const mockFetch = vi
-          .fn()
-          .mockResolvedValueOnce({
-            ok: false,
-            status: 401,
-            text: async () => JSON.stringify({ error: "401 Unauthorized" }),
-          })
-          .mockResolvedValueOnce({
-            ok: false,
-            status: 500,
-            text: async () =>
-              JSON.stringify({ error: "Setup DB connection error" }),
-          });
-        global.fetch = mockFetch;
-
-        const adapter = new LaravelRESTAdapter();
         await expect(
-          adapter.login("tenant-3", "user3", "user", "pass"),
-        ).rejects.toThrow(
-          "Login failed, and setup auto-recovery also failed: Setup DB connection error",
-        );
+          new LaravelRESTAdapter().login("tenant-typo", "admin@test.com", "admin", "password"),
+        ).rejects.toThrow("Invalid credentials");
+        expect(mockFetch).toHaveBeenCalledTimes(1);
+
+        errorSpy.mockRestore();
       });
     });
 
