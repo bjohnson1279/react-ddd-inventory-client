@@ -99,62 +99,17 @@ export class FastifyRESTAdapter implements InventoryClient {
       );
     }
 
-    try {
-      // Try logging in directly
-      const data = await this.request(
-        "POST",
-        "/auth/login",
-        {
-          tenantId,
-          email: actorId.includes("@") ? actorId : `${actorId}@example.com`,
-          password,
-        },
-        "NONE",
-      );
-      return data.token;
-    } catch (err: any) {
-      // If direct login fails (e.g. user does not exist), auto-run setup for seamless E2E experience
-      if (
-        err.message.includes("credentials") ||
-        err.message.includes("401") ||
-        err.message.includes("404")
-      ) {
-        try {
-          await this.request(
-            "POST",
-            "/auth/setup",
-            {
-              orgName: `Organization ${tenantId}`,
-              tenantId,
-              adminName: actorId,
-              adminEmail: actorId.includes("@")
-                ? actorId
-                : `${actorId}@example.com`,
-              adminPassword: password,
-            },
-            "NONE",
-          );
-
-          // Login again after successful setup
-          const data = await this.request(
-            "POST",
-            "/auth/login",
-            {
-              tenantId,
-              email: actorId.includes("@") ? actorId : `${actorId}@example.com`,
-              password,
-            },
-            "NONE",
-          );
-          return data.token;
-        } catch (setupErr: any) {
-          throw new Error(
-            `Login failed, and setup auto-recovery also failed: ${setupErr.message}`,
-          );
-        }
-      }
-      throw err;
-    }
+    const data = await this.request(
+      "POST",
+      "/auth/login",
+      {
+        tenantId,
+        email: actorId.includes("@") ? actorId : `${actorId}@example.com`,
+        password,
+      },
+      "NONE",
+    );
+    return data.token;
   }
 
   async getInventoryItems(): Promise<InventoryItem[]> {

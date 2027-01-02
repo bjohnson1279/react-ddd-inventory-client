@@ -83,6 +83,10 @@ Default fallback URLs will be used automatically if environment variables are om
 
 ---
 
+### First-time setup
+
+Signing in never creates an organization. Create the first one by sending `orgName`, `tenantId`, `adminName`, `adminEmail` and `adminPassword` to the backend: `POST /api/auth/setup` on Fastify, `POST /auth/setup` on Python, or `POST /api/setup` on Laravel.
+
 ## 🧪 Testing & Verification
 
 - **Type Checking**:

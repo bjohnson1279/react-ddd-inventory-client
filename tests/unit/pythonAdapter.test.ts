@@ -70,72 +70,21 @@ describe("PythonRESTAdapter Comprehensive Test Suite", () => {
       );
     });
 
-    it("should auto-recover by running /auth/setup when credentials error occurs", async () => {
-      const mockFetch = vi
-        .fn()
-        // First login fails with 401 credentials error
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          text: async () => JSON.stringify({ error: "Invalid credentials" }),
-        })
-        // Setup succeeds
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ success: true }),
-        })
-        // Second login succeeds
-        .mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({ token: "auto-setup-token" }),
-        });
-      global.fetch = mockFetch;
-
-      const token = await adapter.login(
-        "tenant-recovery",
-        "admin@test.com",
-        "admin",
-        "admin-pass",
-      );
-
-      expect(token).toBe("auto-setup-token");
-      expect(mockFetch).toHaveBeenCalledTimes(3);
-      expect(mockFetch).toHaveBeenNthCalledWith(
-        2,
-        "http://localhost:8001/auth/setup",
-        expect.objectContaining({
-          method: "POST",
-          body: JSON.stringify({
-            orgName: "Organization tenant-recovery",
-            tenantId: "tenant-recovery",
-            adminName: "admin@test.com",
-            adminEmail: "admin@test.com",
-            adminPassword: "admin-pass",
-          }),
-        }),
-      );
-    });
-
-    it("should throw error if setup auto-recovery also fails", async () => {
-      const mockFetch = vi
-        .fn()
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 401,
-          text: async () => JSON.stringify({ error: "Invalid credentials" }),
-        })
-        .mockResolvedValueOnce({
-          ok: false,
-          status: 500,
-          text: async () => JSON.stringify({ error: "DB setup error" }),
-        });
+    it("should report a failed login without creating an organization", async () => {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 401,
+        text: async () => JSON.stringify({ error: "Invalid credentials" }),
+      });
       global.fetch = mockFetch;
 
       await expect(
-        adapter.login("tenant-fail", "admin@test.com", "admin", "admin-pass"),
-      ).rejects.toThrow(
-        "Login failed, and setup auto-recovery also failed: DB setup error",
-      );
+        adapter.login("tenant-typo", "admin@test.com", "admin", "password"),
+      ).rejects.toThrow("Invalid credentials");
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+
+      errorSpy.mockRestore();
     });
   });
 
