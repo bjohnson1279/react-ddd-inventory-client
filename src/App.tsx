@@ -419,7 +419,7 @@ function App() {
     >
   >({
     graphql: { status: "checking", latencyMs: 0 },
-    express: { status: "checking", latencyMs: 0 },
+    fastify: { status: "checking", latencyMs: 0 },
     laravel: { status: "checking", latencyMs: 0 },
     python: { status: "checking", latencyMs: 0 },
   });
@@ -430,8 +430,8 @@ function App() {
         graphql:
           import.meta.env.VITE_GRAPHQL_HTTP_URL?.replace(/\/graphql$/, "") ||
           "http://localhost:4000",
-        express:
-          import.meta.env.VITE_EXPRESS_API_URL || "http://localhost:5000",
+        fastify:
+          import.meta.env.VITE_FASTIFY_API_URL || "http://localhost:5000",
         laravel:
           import.meta.env.VITE_LARAVEL_API_URL || "http://localhost:8000",
         python: import.meta.env.VITE_PYTHON_API_URL || "http://localhost:8001",
@@ -1066,7 +1066,7 @@ function App() {
 
   // Collaborative Synchronization: auto-update stock levels and alert webhook failures in real-time
   useEffect(() => {
-    if (!token || backendType !== "express") return;
+    if (!token || backendType !== "fastify") return;
 
     const activeToken = localStorage.getItem("auth_token") || "";
     const wsUrl = `ws://localhost:5000?tenantId=${encodeURIComponent(tenantId)}`;
@@ -2474,7 +2474,7 @@ function App() {
 
           <div className="header-controls">
             <div className="backend-switcher">
-              {(["graphql", "express", "laravel", "python"] as BackendType[]).map(
+              {(["graphql", "fastify", "laravel", "python"] as BackendType[]).map(
                 (type) => (
                   <div
                     key={type}
@@ -2488,8 +2488,8 @@ function App() {
                     <span>
                       {type === "graphql"
                         ? "GraphQL"
-                        : type === "express"
-                          ? "Express"
+                        : type === "fastify"
+                          ? "Fastify"
                           : type === "laravel"
                             ? "Laravel"
                             : "Python"}

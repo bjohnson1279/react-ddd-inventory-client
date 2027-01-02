@@ -117,9 +117,9 @@ export function resolveCanonicalBaseUrl(backendType: BackendType): string {
   }
 
   switch (backendType) {
-    case "express":
+    case "fastify":
       return (
-        import.meta.env.VITE_EXPRESS_API_URL || "http://localhost:5000"
+        import.meta.env.VITE_FASTIFY_API_URL || "http://localhost:5000"
       ).replace(/\/+$/, "");
     case "laravel":
       return (

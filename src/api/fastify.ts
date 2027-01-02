@@ -33,11 +33,11 @@ import {
 } from "./client";
 import { IDEMPOTENCY_KEY_HEADER, newMutationId } from "./idempotency";
 
-const EXPRESS_BASE_URL = "http://localhost:5000/api";
-const EXPRESS_WS_URL = "ws://localhost:5000";
+const FASTIFY_BASE_URL = "http://localhost:5000/api";
+const FASTIFY_WS_URL = "ws://localhost:5000";
 const BATCH_SIZE = 10;
 
-export class ExpressRESTAdapter implements InventoryClient {
+export class FastifyRESTAdapter implements InventoryClient {
   private getHeaders(customToken?: string): Record<string, string> {
     const activeToken = customToken || localStorage.getItem("auth_token");
     const headers: Record<string, string> = {
@@ -65,7 +65,7 @@ export class ExpressRESTAdapter implements InventoryClient {
         options.body = JSON.stringify(body);
       }
 
-      const response = await fetch(`${EXPRESS_BASE_URL}${path}`, options);
+      const response = await fetch(`${FASTIFY_BASE_URL}${path}`, options);
       if (!response.ok) {
         const errorText = await response.text();
         let parsedError;
@@ -82,7 +82,7 @@ export class ExpressRESTAdapter implements InventoryClient {
       }
       return await response.json();
     } catch (err: any) {
-      console.error("Express REST Adapter Error:", err);
+      console.error("Fastify REST Adapter Error:", err);
       throw err;
     }
   }
@@ -226,7 +226,7 @@ export class ExpressRESTAdapter implements InventoryClient {
   }
 
   async getShopifyConnections(tenantId: string): Promise<ShopifyConnection[]> {
-    // In Express, shopify connections are stored in databases, but the API may not expose a list connection route.
+    // In Fastify, shopify connections are stored in databases, but the API may not expose a list connection route.
     // Fall back to returning a default list.
     return [
       {
@@ -388,7 +388,7 @@ export class ExpressRESTAdapter implements InventoryClient {
     method: string,
     lines: JournalLine[],
   ): Promise<void> {
-    // Express records journals based on specific workflows (received/sold)
+    // Fastify records journals based on specific workflows (received/sold)
     // Map to the appropriate REST payload
     // ⚡ Bolt: Replace O(2N) .filter().reduce() with a single-pass O(N) loop to reduce callback overhead and array allocation
     let totalAmount = 0;
@@ -469,7 +469,7 @@ export class ExpressRESTAdapter implements InventoryClient {
     onScan: (scan: any) => void,
   ): () => void {
     const ws = new WebSocket(
-      `${EXPRESS_WS_URL}?tenantId=${encodeURIComponent(tenantId)}`,
+      `${FASTIFY_WS_URL}?tenantId=${encodeURIComponent(tenantId)}`,
     );
 
     ws.addEventListener("open", () => {
@@ -495,12 +495,12 @@ export class ExpressRESTAdapter implements InventoryClient {
           });
         }
       } catch (err) {
-        console.error("Express WS Parse Error:", err);
+        console.error("Fastify WS Parse Error:", err);
       }
     };
 
     ws.onerror = (err) => {
-      console.error("Express WS Error:", err);
+      console.error("Fastify WS Error:", err);
     };
 
     return () => {
@@ -508,7 +508,7 @@ export class ExpressRESTAdapter implements InventoryClient {
     };
   }
 
-  // --- Advanced Admin Operations for Express ---
+  // --- Advanced Admin Operations for Fastify ---
 
   // Order Routing
   async routeOrder(
@@ -738,7 +738,7 @@ export class ExpressRESTAdapter implements InventoryClient {
     );
   }
 
-  // --- Unified Admin Portal Operations for Express ---
+  // --- Unified Admin Portal Operations for Fastify ---
   async getUsers(tenantId: string): Promise<User[]> {
     const res = await this.request(
       "GET",
@@ -1161,7 +1161,7 @@ export class ExpressRESTAdapter implements InventoryClient {
     onScanProcessed: (event: any) => void,
   ): () => void {
     const ws = new WebSocket(
-      `${EXPRESS_WS_URL}?tenantId=${encodeURIComponent(tenantId)}`,
+      `${FASTIFY_WS_URL}?tenantId=${encodeURIComponent(tenantId)}`,
     );
 
     ws.addEventListener("open", () => {
@@ -1186,12 +1186,12 @@ export class ExpressRESTAdapter implements InventoryClient {
           });
         }
       } catch (err) {
-        console.error("Express WS Rfid Parse Error:", err);
+        console.error("Fastify WS Rfid Parse Error:", err);
       }
     };
 
     ws.onerror = (err) => {
-      console.error("Express WS Rfid Error:", err);
+      console.error("Fastify WS Rfid Error:", err);
     };
 
     return () => {

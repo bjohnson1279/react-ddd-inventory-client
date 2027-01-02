@@ -1,4 +1,4 @@
-import { ExpressRESTAdapter } from './src/api/express.js';
+import { FastifyRESTAdapter } from './src/api/fastify.js';
 import { performance } from 'perf_hooks';
 
 const localStorageMock = (() => {
@@ -21,7 +21,7 @@ const localStorageMock = (() => {
 };
 
 async function run() {
-  const adapter = new ExpressRESTAdapter();
+  const adapter = new FastifyRESTAdapter();
   const tenantId = 'tenant-1';
   const ids = Array.from({ length: 20 }, (_, i) => `po-${i}`);
   localStorage.setItem(`po_ids_${tenantId}`, JSON.stringify(ids));

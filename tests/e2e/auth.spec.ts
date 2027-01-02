@@ -17,7 +17,7 @@ test.describe('Dashboard Shell & Authorization Flow', () => {
     
     const options = await selector.locator('option').allTextContents();
     expect(options).toContain('GraphQL API (Port 4000)');
-    expect(options).toContain('Express REST API (Port 5000)');
+    expect(options).toContain('Fastify REST API (Port 5000)');
     expect(options).toContain('Laravel REST API (Port 8000)');
   });
 
@@ -27,8 +27,8 @@ test.describe('Dashboard Shell & Authorization Flow', () => {
     await page.goto('/');
 
     // Swapping backends will trigger hard reload and purge the token
-    const expressOption = page.locator('.backend-option', { hasText: 'Express' });
-    await expressOption.click();
+    const fastifyOption = page.locator('.backend-option', { hasText: 'Fastify' });
+    await fastifyOption.click();
 
     // Wait for reload and assert the login panel is shown again due to cleared token context
     await expect(page.locator('h2')).toHaveText('System Authentication');

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { ExpressRESTAdapter } from "../../src/api/express";
+import { FastifyRESTAdapter } from "../../src/api/fastify";
 
 const localStorageMock = (() => {
   let store: Record<string, string> = {};
@@ -18,13 +18,13 @@ const localStorageMock = (() => {
 })();
 Object.defineProperty(global, "localStorage", { value: localStorageMock });
 
-describe("ExpressRESTAdapter Comprehensive Suite", () => {
-  let adapter: ExpressRESTAdapter;
+describe("FastifyRESTAdapter Comprehensive Suite", () => {
+  let adapter: FastifyRESTAdapter;
 
   beforeEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
-    adapter = new ExpressRESTAdapter();
+    adapter = new FastifyRESTAdapter();
   });
 
   describe("Product catalog & barcodes handling", () => {

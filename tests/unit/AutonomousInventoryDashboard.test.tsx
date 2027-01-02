@@ -7,7 +7,7 @@ import { AutonomousInventoryDashboard } from '../../src/components/AutonomousInv
 vi.mock('../../src/api/client', () => ({
   useInventory: () => ({
     client: {},
-    backendType: 'EXPRESS'
+    backendType: 'FASTIFY'
   })
 }));
 

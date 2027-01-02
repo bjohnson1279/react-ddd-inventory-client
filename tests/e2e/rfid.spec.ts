@@ -14,7 +14,7 @@ test.describe('RFID Ingestion Dashboard Workflows', () => {
             },
             {
               name: 'backend_type',
-              value: 'express'
+              value: 'fastify'
             }
           ]
         }

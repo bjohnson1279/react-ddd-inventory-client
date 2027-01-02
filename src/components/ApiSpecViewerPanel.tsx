@@ -20,7 +20,7 @@ const graphqlQueries = [
 ];
 
 export const ApiSpecViewerPanel: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'openapi-express' | 'openapi-php' | 'graphql'>('openapi-express');
+  const [activeTab, setActiveTab] = useState<'openapi-fastify' | 'openapi-php' | 'graphql'>('openapi-fastify');
   const [searchQuery, setSearchQuery] = useState('');
 
   const getMethodColor = (method: string) => {
@@ -54,11 +54,11 @@ export const ApiSpecViewerPanel: React.FC = () => {
       {/* Tabs */}
       <div className="spec-tabs flex-gap-1" style={{ marginBottom: '2rem' }}>
         <button 
-          className={`btn ${activeTab === 'openapi-express' ? 'btn-primary' : 'btn-secondary'}`}
-          onClick={() => setActiveTab('openapi-express')}
-          aria-label="View Express REST API specifications"
+          className={`btn ${activeTab === 'openapi-fastify' ? 'btn-primary' : 'btn-secondary'}`}
+          onClick={() => setActiveTab('openapi-fastify')}
+          aria-label="View Fastify REST API specifications"
         >
-          Express REST
+          Fastify REST
         </button>
         <button 
           className={`btn ${activeTab === 'openapi-php' ? 'btn-primary' : 'btn-secondary'}`}
@@ -142,7 +142,7 @@ export const ApiSpecViewerPanel: React.FC = () => {
         <div className="glass-panel" style={{ alignSelf: 'start' }}>
           <h3 className="form-section-title">Schema Sync Status</h3>
           <div className="stat-card" style={{ marginBottom: '1rem' }}>
-            <span className="stat-title">Express ↔ PHP</span>
+            <span className="stat-title">Fastify ↔ PHP</span>
             <span className="stat-value" style={{ fontSize: '1.25rem' }}>✅ In Sync</span>
             <span className="stat-desc">0 differences found</span>
           </div>

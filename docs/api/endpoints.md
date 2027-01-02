@@ -1,6 +1,6 @@
 # REST API Reference & Specifications
 
-This reference documents core REST endpoints utilized by the React DDD Inventory Client across backend adapters (Express, Laravel, and Python).
+This reference documents core REST endpoints utilized by the React DDD Inventory Client across backend adapters (Fastify, Laravel, and Python).
 
 ---
 

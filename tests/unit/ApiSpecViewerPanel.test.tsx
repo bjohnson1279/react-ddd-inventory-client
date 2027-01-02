@@ -12,12 +12,12 @@ describe('ApiSpecViewerPanel', () => {
     });
   });
 
-  it('renders default Express REST tab with endpoints', () => {
+  it('renders default Fastify REST tab with endpoints', () => {
     render(<ApiSpecViewerPanel />);
     expect(screen.getByText('API Specifications')).toBeInTheDocument();
     expect(screen.getByText('OpenAPI Definitions')).toBeInTheDocument();
     expect(screen.getAllByText('/api/inventory').length).toBeGreaterThan(0);
-    expect(screen.getByText('Express ↔ PHP')).toBeInTheDocument();
+    expect(screen.getByText('Fastify ↔ PHP')).toBeInTheDocument();
   });
 
   it('switches to PHP REST tab', () => {
@@ -63,13 +63,13 @@ describe('ApiSpecViewerPanel', () => {
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('curl -X GET http://localhost:5000/api/inventory');
   });
 
-  it('can switch back to the Express REST tab after changing tabs', () => {
+  it('can switch back to the Fastify REST tab after changing tabs', () => {
     render(<ApiSpecViewerPanel />);
     const phpBtn = screen.getByText('PHP REST');
     fireEvent.click(phpBtn); // Switch to PHP
-    const expressBtn = screen.getByText('Express REST');
-    fireEvent.click(expressBtn); // Switch back
-    expect(screen.getByText('Express ↔ PHP')).toBeInTheDocument(); // Some default content, or just knowing it didn't throw
+    const fastifyBtn = screen.getByText('Fastify REST');
+    fireEvent.click(fastifyBtn); // Switch back
+    expect(screen.getByText('Fastify ↔ PHP')).toBeInTheDocument(); // Some default content, or just knowing it didn't throw
     expect(screen.getByText('OpenAPI Definitions')).toBeInTheDocument();
   });
 

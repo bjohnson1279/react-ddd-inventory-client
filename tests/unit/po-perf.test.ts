@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { LaravelRESTAdapter } from '../../src/api/laravel';
-import { ExpressRESTAdapter } from '../../src/api/express';
+import { FastifyRESTAdapter } from '../../src/api/fastify';
 
 describe('Performance: getPurchaseOrders', () => {
   it('LaravelRESTAdapter should fetch POs concurrently (< 300ms for 5 items)', async () => {
@@ -31,8 +31,8 @@ describe('Performance: getPurchaseOrders', () => {
     global.localStorage = originalLocalStorage;
   });
 
-  it('ExpressRESTAdapter should fetch POs concurrently (< 300ms for 5 items)', async () => {
-    const adapter = new ExpressRESTAdapter();
+  it('FastifyRESTAdapter should fetch POs concurrently (< 300ms for 5 items)', async () => {
+    const adapter = new FastifyRESTAdapter();
     const mockRequest = vi.spyOn(adapter as any, 'request').mockImplementation(async () => {
       await new Promise(resolve => setTimeout(resolve, 100)); // simulate 100ms delay per request
       return { id: 'test', tenant_id: 'tenant1', supplier: 'supplier', status: 'pending', created_at: 'now', items: [] };
@@ -52,7 +52,7 @@ describe('Performance: getPurchaseOrders', () => {
     await adapter.getPurchaseOrders('tenant1');
     const duration = Date.now() - startTime;
 
-    console.log(`[Baseline Express] Duration: ${duration}ms`);
+    console.log(`[Baseline Fastify] Duration: ${duration}ms`);
     expect(duration).toBeLessThan(300);
 
     mockRequest.mockRestore();

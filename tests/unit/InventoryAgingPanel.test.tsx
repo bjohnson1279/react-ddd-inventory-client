@@ -16,7 +16,7 @@ describe('InventoryAgingPanel in tests/unit', () => {
       <InventoryClientContext.Provider
         value={{
           client: mockClient as any,
-          backendType: 'express',
+          backendType: 'fastify',
           setBackendType: vi.fn(),
         }}
       >
@@ -144,7 +144,7 @@ describe('InventoryAgingPanel in tests/unit', () => {
       <InventoryClientContext.Provider
         value={{
           client: mockClient as any,
-          backendType: 'express',
+          backendType: 'fastify',
           setBackendType: vi.fn(),
         }}
       >

@@ -15,7 +15,7 @@ describe('NotificationInboxPanel', () => {
 
   const renderWithProvider = (component: React.ReactNode) => {
     return render(
-      <InventoryClientContext.Provider value={{ client: mockClient as any, backendType: 'express', setBackendType: vi.fn() }}>
+      <InventoryClientContext.Provider value={{ client: mockClient as any, backendType: 'fastify', setBackendType: vi.fn() }}>
         {component}
       </InventoryClientContext.Provider>
     );

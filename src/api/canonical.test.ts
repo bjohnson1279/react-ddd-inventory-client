@@ -20,7 +20,7 @@ describe("CanonicalApiClient", () => {
 
   it("resolves default base URLs for all 4 backends and respects localStorage override", () => {
     expect(resolveCanonicalBaseUrl("graphql")).toBe("http://localhost:4000");
-    expect(resolveCanonicalBaseUrl("express")).toBe("http://localhost:5000");
+    expect(resolveCanonicalBaseUrl("fastify")).toBe("http://localhost:5000");
     expect(resolveCanonicalBaseUrl("laravel")).toBe("http://localhost:8000");
     expect(resolveCanonicalBaseUrl("python")).toBe("http://localhost:8001");
 
@@ -100,7 +100,7 @@ describe("CanonicalApiClient", () => {
   });
 
   it("throws CanonicalApiError on JSON, error-field, and non-JSON error responses", async () => {
-    const client = new CanonicalApiClient("express", "http://localhost:5000");
+    const client = new CanonicalApiClient("fastify", "http://localhost:5000");
 
     fetchMock.mockResolvedValueOnce({
       ok: false,

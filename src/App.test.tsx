@@ -32,7 +32,7 @@ describe('App - Error Path Tests', () => {
         getJournalEntries: vi.fn().mockResolvedValue([]),
         subscribeBarcodeScans: vi.fn().mockReturnValue(() => {}),
       } as any,
-      backendType: 'express',
+      backendType: 'fastify',
       setBackendType: vi.fn(),
     });
 
@@ -56,7 +56,7 @@ describe('App - Error Path Tests', () => {
         getJournalEntries: vi.fn().mockResolvedValue([]),
         subscribeBarcodeScans: vi.fn().mockReturnValue(() => {}),
       } as any,
-      backendType: 'express',
+      backendType: 'fastify',
       setBackendType: vi.fn(),
     });
 
@@ -64,7 +64,7 @@ describe('App - Error Path Tests', () => {
 
     render(<App />);
 
-    // checkHealth runs on mount, so it should call fetch for graphql, express, and laravel
+    // checkHealth runs on mount, so it should call fetch for graphql, fastify, and laravel
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledWith(expect.stringContaining('/health'), expect.any(Object));
     });
@@ -82,7 +82,7 @@ describe('App - Error Path Tests', () => {
   it('allows selecting the Python API node', () => {
     localStorage.removeItem('auth_token');
     const setBackendType = vi.fn();
-    vi.mocked(useInventory).mockReturnValue({ client: {} as any, backendType: 'express', setBackendType });
+    vi.mocked(useInventory).mockReturnValue({ client: {} as any, backendType: 'fastify', setBackendType });
     render(<App />);
     const selector = screen.getByLabelText('Backend API Node:');
     expect(screen.getByRole('option', { name: 'Python REST API (Port 8001)' })).toHaveValue('python');

@@ -73,7 +73,7 @@ vi.mock('../../src/api/client', async (importOriginal) => {
         getQuarantinedItems: vi.fn().mockResolvedValue([]),
         getForecastingReports: vi.fn().mockResolvedValue([]),
       },
-      backendType: 'express',
+      backendType: 'fastify',
       setBackendType: vi.fn(),
     }) // end mockReturnValue
   };
@@ -150,7 +150,7 @@ describe('App Data Loading Errors', () => {
         ...defaultClient,
         getInventoryItems: vi.fn().mockRejectedValue(new Error('Test network error')),
       },
-      backendType: 'express',
+      backendType: 'fastify',
       setBackendType: vi.fn(),
     });
 

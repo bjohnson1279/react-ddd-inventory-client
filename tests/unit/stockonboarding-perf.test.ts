@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest';
-import { ExpressRESTAdapter } from '../../src/api/express';
+import { FastifyRESTAdapter } from '../../src/api/fastify';
 import { Item } from '../../src/api/client';
 
 describe('Performance: createStockOnboarding', () => {
-  it('ExpressRESTAdapter should create onboarding items concurrently (< 300ms for 5 items)', async () => {
-    const adapter = new ExpressRESTAdapter();
+  it('FastifyRESTAdapter should create onboarding items concurrently (< 300ms for 5 items)', async () => {
+    const adapter = new FastifyRESTAdapter();
     const mockRequest = vi.spyOn(adapter as any, 'request').mockImplementation(async (method, url) => {
       await new Promise(resolve => setTimeout(resolve, 100)); // simulate 100ms delay per request
       if (url === '/onboarding') {
@@ -25,7 +25,7 @@ describe('Performance: createStockOnboarding', () => {
     await adapter.createStockOnboarding('tenant1', 'loc1', '2023-10-27', items);
     const duration = Date.now() - startTime;
 
-    console.log(`[Baseline Express Stock Onboarding] Duration: ${duration}ms`);
+    console.log(`[Baseline Fastify Stock Onboarding] Duration: ${duration}ms`);
     expect(duration).toBeLessThan(300); // 100ms for onboarding + 100ms for items concurrently = ~200ms
 
     mockRequest.mockRestore();

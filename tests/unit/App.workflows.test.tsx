@@ -22,7 +22,7 @@ function session(role = 'admin') {
   localStorage.setItem('auth_tenant', 'store-42');
   localStorage.setItem('auth_actor', 'operator-42');
 }
-function mount(backendType = 'express') {
+function mount(backendType = 'fastify') {
   vi.mocked(useInventory).mockReturnValue({ client: api as any, backendType: backendType as any, setBackendType: switchBackend });
   return render(<App />);
 }
